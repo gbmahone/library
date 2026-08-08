@@ -1,11 +1,17 @@
 package com.example.biblioteca.service;
 
+import com.example.biblioteca.dto.BookDTO;
+import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
+import com.example.biblioteca.repository.AuthorRepository;
 import com.example.biblioteca.repository.BookRepository;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,42 +21,94 @@ public class BookService {
 
     private final BookRepository bookRepository;
 
-    public BookService(BookRepository bookRepository) {
+    private final AuthorRepository authorRepository;
+
+    public BookService(BookRepository bookRepository, AuthorRepository authorRepository) {
         this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
     }
 
-    public List<Book> findBooks() {
-        return bookRepository.findAll();
+    public Page<BookDTO> findBooks(Pageable pageable) {
+        Page<Book> books = bookRepository.findAll(pageable);
+
+        Page<BookDTO> dtos = books.map(BookDTO::new);
+
+        return dtos;
     }
 
-    public Book save(Book book) {
-        return bookRepository.save(book);
+    public List<BookDTO> findByTitle(String title) {
+
+        List<Book> books = bookRepository.findByTitleContainingIgnoreCase(title);
+
+        List<BookDTO> dtos = books.stream()
+                .map(BookDTO::new)
+                .toList();
+
+        return dtos;
     }
 
-    public Book findById(Long id) {
+    public List<BookDTO> findByPriceBetween(Double min, Double max){
+        List<Book> books = bookRepository.findByPriceBetween(min, max);
+
+        List<BookDTO> dtos = books.stream()
+                .map(BookDTO::new)
+                .toList();
+
+        return dtos;
+    }
+
+    public Page<BookDTO> findByAuthor(String name, Pageable pageable) {
+
+        Page<Book> books = bookRepository.findByAuthorName(name, pageable);
+
+        Page<BookDTO> dtos = books.map(BookDTO::new);
+
+        return dtos;
+    }
+
+    public BookDTO save(BookDTO bookDTO) {
+        Book book = new Book();
+        updateData(book, bookDTO);
+
+        Book savedBook = bookRepository.save(book);
+        return new BookDTO(savedBook);
+    }
+
+    public BookDTO findById(Long id) {
 
         Optional<Book> optionalBook = bookRepository.findById(id);
+
         if (optionalBook.isPresent()){
-            return optionalBook.get();
+            return new BookDTO(optionalBook.get());
         }
         throw new ResourceNotFoundException(id);
     }
 
-    public Book update(Long id, Book book){
+    private void updateData(Book entity, BookDTO dto) {
+        Optional<Author> optionalAuthor = authorRepository.findById(dto.getAuthorId());
+
+        if (optionalAuthor.isPresent()){
+            entity.setAuthor(optionalAuthor.get());
+        }  else {
+            throw new ResourceNotFoundException(dto.getAuthorId());
+        }
+
+        entity.setTitle(dto.getTitle());
+        entity.setPrice(dto.getPrice());
+        entity.setPages(dto.getPages());
+    }
+
+    public BookDTO update(Long id, BookDTO bookDTO){
         try {
             Book entity = bookRepository.getReferenceById(id);
-            updateData(entity, book);
-            return bookRepository.save(entity);
+            updateData(entity, bookDTO);
+
+            Book savedBook = bookRepository.save(entity);
+
+            return new BookDTO(savedBook);
         }catch (EntityNotFoundException  e) {
             throw new ResourceNotFoundException(id);
         }
-    }
-
-    private void updateData(Book entity, Book book) {
-        entity.setTitle(book.getTitle());
-        entity.setAuthor(book.getAuthor());
-        entity.setPrice(book.getPrice());
-        entity.setPages(book.getPages());
     }
 
     public void delete(Long id){

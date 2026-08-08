@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.Instant;
 
-import static org.aspectj.weaver.tools.cache.SimpleCacheFactory.path;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
@@ -41,5 +40,7 @@ public class ResourceExceptionHandler {
         }
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
+
+
     }
 }

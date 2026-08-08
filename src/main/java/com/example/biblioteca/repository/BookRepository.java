@@ -1,8 +1,54 @@
 package com.example.biblioteca.repository;
 
 import com.example.biblioteca.model.Book;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
+    List<Book> findByTitleContainingIgnoreCase(String title);
+    List<Book> findByPriceBetween(Double min, Double max);
+    @Query("""
+    SELECT b
+    FROM Book b
+    WHERE b.price > (
+        SELECT AVG(b2.price)
+        FROM Book b2
+    )""")
+    List<Book> findBooksAboveAveragePrice();
+
+    @Query("""
+    SELECT b
+    FROM Book b
+    WHERE LOWER(b.author.name) LIKE LOWER(CONCAT('%', :name, '%'))
+    """)
+    Page<Book> findByAuthorName(
+            @Param("name") String name,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT b
+            FROM Book b
+            WHERE b.pages > :pages""")
+    List<Book> findBooksByPages(@Param("pages") Integer pages);
+
+    @Query("""
+            SELECT b
+            FROM Book b
+            JOIN b.author a
+            WHERE a.nationality = :nationality""")
+    Page<Book> findBooksByNationality(@Param("nationality") String nationality, Pageable pageable);
+
+    @Query("""
+            SELECT b
+            FROM Book b
+            JOIN FETCH b.author""")
+    List<Book> findAllWithAuthor();
 
 }
