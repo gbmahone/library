@@ -4,18 +4,22 @@ import com.example.biblioteca.model.Book;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-
-import java.util.List;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class BookDTO {
 
     private Long id;
 
-    @NotBlank(message = "Title is required")
+    @Schema(
+            description = "Title of the book",
+            example = "Clean Code"
+    )
     private String title;
 
-    @NotNull(message = "Price is required")
-    @Positive(message = "Price must be greater than zero")
+    @Schema(
+            description = "Price of the book",
+            example = "89.90"
+    )
     private Double price;
 
     @NotNull(message = "Pages is required")

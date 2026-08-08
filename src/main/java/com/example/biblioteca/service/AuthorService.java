@@ -1,5 +1,6 @@
 package com.example.biblioteca.service;
 
+import com.example.biblioteca.dto.AuthorBooksDTO;
 import com.example.biblioteca.dto.AuthorDTO;
 import com.example.biblioteca.model.Author;
 import com.example.biblioteca.repository.AuthorRepository;
@@ -82,6 +83,10 @@ public class AuthorService {
             throw new ResourceNotFoundException(id);
         }
 
+    }
+
+    public List<AuthorBooksDTO> findAuthorsWithQuantityBooks() {
+        return authorRepository.findAuthorsWithQuantityBooks();
     }
 
 }

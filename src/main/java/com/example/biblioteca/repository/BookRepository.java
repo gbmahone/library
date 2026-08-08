@@ -1,5 +1,6 @@
 package com.example.biblioteca.repository;
 
+import com.example.biblioteca.dto.BookSummaryDTO;
 import com.example.biblioteca.model.Book;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -51,4 +52,14 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             JOIN FETCH b.author""")
     List<Book> findAllWithAuthor();
 
+    @Query("""
+            SELECT new com.example.biblioteca.dto.BookSummaryDTO(
+            b.title,
+            b.price,
+            a.name
+            )
+            FROM Book b
+            JOIN b.author a 
+            WHERE b.price > :price""")
+    Page<BookSummaryDTO> findBooksMoreExpensiveThan(@Param("price") Double price, Pageable pageable);
 }

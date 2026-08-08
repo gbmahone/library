@@ -1,5 +1,6 @@
 package com.example.biblioteca.repository;
 
+import com.example.biblioteca.dto.AuthorBooksDTO;
 import com.example.biblioteca.model.Author;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,4 +27,15 @@ public interface AuthorRepository  extends JpaRepository<Author, Long> {
     WHERE a.birthDate < :birthDate
 """)
     List<Author> findAuthorsByBirthDate(@Param("birthDate") LocalDate birthDate);
+
+    @Query("""
+    SELECT new com.example.biblioteca.dto.AuthorBooksDTO(
+        a.name,
+        COUNT(b)
+    )
+    FROM Author a
+    JOIN a.books b
+    GROUP BY a.name
+""")
+    List<AuthorBooksDTO> findAuthorsWithQuantityBooks();
 }

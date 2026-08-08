@@ -1,13 +1,39 @@
 package com.example.biblioteca.resources.exceptions;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Instant;
 
 public class StandardError {
 
+    @Schema(
+            description = "When the error occurred",
+            example = "2026-07-03T18:30:00Z"
+    )
     private Instant timestamp;
+
+    @Schema(
+            description = "HTTP status code",
+            example = "400"
+    )
     private Integer status;
+
+    @Schema(
+            description = "HTTP error type",
+            example = "Bad Request"
+    )
     private String error;
+
+    @Schema(
+            description = "Error message",
+            example = "Validation error"
+    )
     private String message;
+
+    @Schema(
+            description = "Request path where the error occurred",
+            example = "/books"
+    )
     private String path;
 
     public StandardError(){

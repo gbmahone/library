@@ -1,6 +1,7 @@
 package com.example.biblioteca.service;
 
 import com.example.biblioteca.dto.BookDTO;
+import com.example.biblioteca.dto.BookSummaryDTO;
 import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
@@ -55,6 +56,13 @@ public class BookService {
                 .toList();
 
         return dtos;
+    }
+
+    public Page<BookSummaryDTO> findBooksMoreExpensiveThan(
+            Double price,
+            Pageable pageable
+    ) {
+        return bookRepository.findBooksMoreExpensiveThan(price, pageable);
     }
 
     public Page<BookDTO> findByAuthor(String name, Pageable pageable) {
