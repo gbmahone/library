@@ -148,6 +148,7 @@ public class BookController {
                             )
                     )
             )
+            @Valid
             @RequestBody BookDTO bookDTO
     ) {
         BookDTO dto = bookService.save(bookDTO);

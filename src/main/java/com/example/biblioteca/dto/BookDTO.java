@@ -14,12 +14,15 @@ public class BookDTO {
             description = "Title of the book",
             example = "Clean Code"
     )
+    @NotBlank(message = "Title is required")
     private String title;
 
     @Schema(
             description = "Price of the book",
             example = "89.90"
     )
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be greater than zero")
     private Double price;
 
     @NotNull(message = "Pages is required")
