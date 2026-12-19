@@ -2,6 +2,7 @@ package com.example.biblioteca.service;
 
 import com.example.biblioteca.dto.BookDTO;
 import com.example.biblioteca.dto.BookSummaryDTO;
+import com.example.biblioteca.kafka.BookEventProducer;
 import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
@@ -24,9 +25,13 @@ public class BookService {
 
     private final AuthorRepository authorRepository;
 
-    public BookService(BookRepository bookRepository, AuthorRepository authorRepository) {
+    private final BookEventProducer bookEventProducer;
+
+    public BookService(BookRepository bookRepository, AuthorRepository authorRepository, BookEventProducer bookEventProducer) {
         this.bookRepository = bookRepository;
         this.authorRepository = authorRepository;
+        this.bookEventProducer = bookEventProducer;
+
     }
 
     public Page<BookDTO> findBooks(Pageable pageable) {
@@ -79,6 +84,12 @@ public class BookService {
         updateData(book, bookDTO);
 
         Book savedBook = bookRepository.save(book);
+
+        bookEventProducer.publicarCadastro(
+                savedBook.getId(),
+                savedBook.getTitle()
+        );
+
         return new BookDTO(savedBook);
     }
 
