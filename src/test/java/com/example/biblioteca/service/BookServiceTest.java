@@ -6,6 +6,7 @@ import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
 import com.example.biblioteca.repository.BookRepository;
+import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -177,6 +179,46 @@ class BookServiceTest {
         assertEquals(0,result.size());
 
         verify(bookRepository).findByPriceBetween(100., 200.0);
+    }
+
+    @Test
+    void shouldIncludePriceRangeLimits() {
+        when(bookRepository.findByPriceBetween(50.0, 50.0)).thenReturn(List.of());
+
+        List<BookDTO> result = bookService.findByPriceBetween(50.0, 50.0);
+
+        assertEquals(0, result.size());
+        verify(bookRepository).findByPriceBetween(50.0, 50.0);
+    }
+
+    @Test
+    void shouldRejectNegativeMinimumPrice() {
+        assertThrows(
+                InvalidPriceRangeException.class,
+                () -> bookService.findByPriceBetween(-1.0, 50.0)
+        );
+
+        verifyNoInteractions(bookRepository);
+    }
+
+    @Test
+    void shouldRejectNegativeMaximumPrice() {
+        assertThrows(
+                InvalidPriceRangeException.class,
+                () -> bookService.findByPriceBetween(10.0, -1.0)
+        );
+
+        verifyNoInteractions(bookRepository);
+    }
+
+    @Test
+    void shouldRejectMinimumPriceGreaterThanMaximumPrice() {
+        assertThrows(
+                InvalidPriceRangeException.class,
+                () -> bookService.findByPriceBetween(50.0, 10.0)
+        );
+
+        verifyNoInteractions(bookRepository);
     }
 
     @Test

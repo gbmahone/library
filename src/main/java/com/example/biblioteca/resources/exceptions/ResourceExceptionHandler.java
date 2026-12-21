@@ -1,5 +1,6 @@
 package com.example.biblioteca.resources.exceptions;
 
+import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,23 @@ import java.time.Instant;
 
 @ControllerAdvice
 public class ResourceExceptionHandler {
+
+    @ExceptionHandler(InvalidPriceRangeException.class)
+    public ResponseEntity<StandardError> invalidPriceRange(
+            InvalidPriceRangeException e,
+            HttpServletRequest request) {
+
+        StandardError error = new StandardError(
+                Instant.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Invalid price range",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST.value())
+                .body(error);
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<StandardError> resourceNotFound(ResourceNotFoundException e, HttpServletRequest request) {

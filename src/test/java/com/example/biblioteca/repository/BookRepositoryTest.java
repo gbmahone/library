@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -71,7 +72,29 @@ class BookRepositoryTest {
         assertEquals(0, result.getTotalPages());
     }
 
+    @Test
+    void shouldIncludeMinimumAndMaximumPriceInRange() {
+        double minimumPrice = uniquePriceRangeBase();
+        double maximumPrice = minimumPrice + 2.0;
+
+        persistBook("LIB-124 minimum boundary", minimumPrice);
+        persistBook("LIB-124 maximum boundary", maximumPrice);
+        persistBook("LIB-124 below boundary", minimumPrice - 1.0);
+        persistBook("LIB-124 above boundary", maximumPrice + 1.0);
+        entityManager.flush();
+
+        List<Book> result = bookRepository.findByPriceBetween(minimumPrice, maximumPrice);
+
+        assertEquals(2, result.size());
+        assertTrue(result.stream().anyMatch(book -> book.getPrice() == minimumPrice));
+        assertTrue(result.stream().anyMatch(book -> book.getPrice() == maximumPrice));
+    }
+
     private void persistBook(String title) {
+        persistBook(title, 10.0);
+    }
+
+    private void persistBook(String title, double price) {
         Author author = new Author();
         author.setName("LIB-123 Test Author");
         author.setNationality("Test");
@@ -80,9 +103,14 @@ class BookRepositoryTest {
 
         Book book = new Book();
         book.setTitle(title);
-        book.setPrice(10.0);
+        book.setPrice(price);
         book.setPages(100L);
         book.setAuthor(author);
         entityManager.persist(book);
+    }
+
+    private double uniquePriceRangeBase() {
+        long offset = Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 1_000_000_000L);
+        return 1_000_000_000_000.0 + offset;
     }
 }
