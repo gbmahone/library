@@ -1,6 +1,7 @@
 package com.example.biblioteca.service;
 
 import com.example.biblioteca.dto.BookDTO;
+import com.example.biblioteca.kafka.BookEventProducer;
 import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
@@ -12,6 +13,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +35,9 @@ class BookServiceTest {
 
     @Mock
     private AuthorRepository authorRepository;
+
+    @Mock
+    private BookEventProducer bookEventProducer;
 
     @InjectMocks
     private BookService bookService;
@@ -108,25 +115,37 @@ class BookServiceTest {
         Book book2 = new Book();
         book2.setTitle("Clean Architecture");
 
-        when(bookRepository.findByTitleContainingIgnoreCase("clean"))
-                .thenReturn(List.of(book1, book2));
+        PageRequest pageable = PageRequest.of(0, 2);
+        Page<Book> books = new PageImpl<>(List.of(book1, book2), pageable, 2);
 
-        List<BookDTO> result = bookService.findByTitle("clean");
+        when(bookRepository.findByTitleContainingIgnoreCase("clean", pageable))
+                .thenReturn(books);
 
-        assertEquals(2, result.size());
+        Page<BookDTO> result = bookService.findByTitle("clean", pageable);
 
-        verify(bookRepository)
-                .findByTitleContainingIgnoreCase("clean");
+        assertEquals(2, result.getTotalElements());
+        assertEquals(2, result.getContent().size());
+        assertEquals("Clean Code", result.getContent().get(0).getTitle());
+        assertEquals(0, result.getNumber());
+        assertEquals(2, result.getSize());
+
+        verify(bookRepository).findByTitleContainingIgnoreCase("clean", pageable);
     }
 
     @Test
-    void shouldReturnEmptyListWhenNoBookIsFoundByTitle(){
-        when(bookRepository.findByTitleContainingIgnoreCase("java")).thenReturn(List.of());
+    void shouldReturnEmptyPageWhenNoBookIsFoundByTitle(){
+        PageRequest pageable = PageRequest.of(0, 5);
+        Page<Book> emptyPage = Page.empty(pageable);
 
-        List<BookDTO> result = bookService.findByTitle("java");
+        when(bookRepository.findByTitleContainingIgnoreCase("java", pageable))
+                .thenReturn(emptyPage);
 
-        assertEquals(0, result.size());
-        verify(bookRepository).findByTitleContainingIgnoreCase("java");
+        Page<BookDTO> result = bookService.findByTitle("java", pageable);
+
+        assertEquals(0, result.getTotalElements());
+        assertEquals(0, result.getTotalPages());
+        assertEquals(0, result.getNumberOfElements());
+        verify(bookRepository).findByTitleContainingIgnoreCase("java", pageable);
     }
 
     @Test

@@ -42,15 +42,9 @@ public class BookService {
         return dtos;
     }
 
-    public List<BookDTO> findByTitle(String title) {
-
-        List<Book> books = bookRepository.findByTitleContainingIgnoreCase(title);
-
-        List<BookDTO> dtos = books.stream()
-                .map(BookDTO::new)
-                .toList();
-
-        return dtos;
+    public Page<BookDTO> findByTitle(String title, Pageable pageable) {
+        Page<Book> books = bookRepository.findByTitleContainingIgnoreCase(title, pageable);
+        return books.map(BookDTO::new);
     }
 
     public List<BookDTO> findByPriceBetween(Double min, Double max){

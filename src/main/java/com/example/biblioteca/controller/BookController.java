@@ -68,8 +68,11 @@ public class BookController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<BookDTO>> findByTitle(@RequestParam("title") String title){
-        List<BookDTO> dtos = bookService.findByTitle(title);
+    public ResponseEntity<Page<BookDTO>> findByTitle(
+            @RequestParam("title") String title,
+            Pageable pageable
+    ) {
+        Page<BookDTO> dtos = bookService.findByTitle(title, pageable);
         return ResponseEntity.ok(dtos);
     }
 
