@@ -84,6 +84,15 @@ public class BookController {
         return ResponseEntity.ok(dtos);
     }
 
+    @GetMapping("/search/price")
+    public ResponseEntity<List<BookDTO>> searchByPriceRange(
+            @RequestParam("minPrice") Double minPrice,
+            @RequestParam("maxPrice") Double maxPrice
+    ) {
+        List<BookDTO> dtos = bookService.findByPriceBetween(minPrice, maxPrice);
+        return ResponseEntity.ok(dtos);
+    }
+
     @Operation(
             summary = "Find a book by ID",
             description = "Returns a book using its unique identifier"

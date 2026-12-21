@@ -7,6 +7,7 @@ import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
 import com.example.biblioteca.repository.BookRepository;
+import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -48,6 +49,11 @@ public class BookService {
     }
 
     public List<BookDTO> findByPriceBetween(Double min, Double max){
+
+        if (min < 0 || max < 0 || min > max){
+            throw new InvalidPriceRangeException("Prices must be non-negative and minPrice must be less than or equal to maxPrice.");
+        }
+
         List<Book> books = bookRepository.findByPriceBetween(min, max);
 
         List<BookDTO> dtos = books.stream()
