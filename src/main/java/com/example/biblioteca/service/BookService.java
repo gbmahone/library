@@ -51,7 +51,7 @@ public class BookService {
     public List<BookDTO> findByPriceBetween(Double min, Double max){
 
         if (min < 0 || max < 0 || min > max){
-            throw new InvalidPriceRangeException("Invalid price range");
+            throw new InvalidPriceRangeException("Prices must be non-negative and minPrice must be less than or equal to maxPrice.");
         }
 
         List<Book> books = bookRepository.findByPriceBetween(min, max);
