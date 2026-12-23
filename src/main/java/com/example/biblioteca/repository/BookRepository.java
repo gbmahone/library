@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
     Page<Book> findByTitleContainingIgnoreCase(String title, Pageable pageable);
@@ -63,4 +64,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             JOIN b.author a 
             WHERE b.price > :price""")
     Page<BookSummaryDTO> findBooksMoreExpensiveThan(@Param("price") Double price, Pageable pageable);
+
+    Boolean existsByTitle(String title);
+
+    Optional<Book> findByTitle(String title);
 }
