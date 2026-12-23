@@ -6,6 +6,7 @@ import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
 import com.example.biblioteca.repository.BookRepository;
+import com.example.biblioteca.service.exceptions.InvalidPageCountException;
 import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -135,6 +136,37 @@ class BookServiceTest {
     }
 
     @Test
+    void shouldFindBooksByMinPages() {
+        Book book1 = new Book();
+        book1.setTitle("Clean Code");
+        book1.setPages(464L);
+
+        Book book2 = new Book();
+        book2.setTitle("Clean Architecture");
+        book2.setPages(300L);
+
+        PageRequest pageable = PageRequest.of(0, 2);
+
+        Page<Book> books = new PageImpl<>(
+                List.of(book1, book2), pageable, 2
+        );
+
+        when(bookRepository.findBooksByPages(300L, pageable))
+                .thenReturn(books);
+
+        Page<BookDTO> result = bookService.findByMinPages(300L, pageable);
+
+        assertEquals(2, result.getTotalElements());
+        assertEquals(2, result.getContent().size());
+        assertEquals(464L, result.getContent().get(0).getPages());
+        assertEquals(300L, result.getContent().get(1).getPages());
+        assertEquals(0, result.getNumber());
+        assertEquals(2, result.getSize());
+
+        verify(bookRepository).findBooksByPages(300L, pageable);
+    }
+
+    @Test
     void shouldReturnEmptyPageWhenNoBookIsFoundByTitle(){
         PageRequest pageable = PageRequest.of(0, 5);
         Page<Book> emptyPage = Page.empty(pageable);
@@ -196,6 +228,16 @@ class BookServiceTest {
         assertThrows(
                 InvalidPriceRangeException.class,
                 () -> bookService.findByPriceBetween(-1.0, 50.0)
+        );
+
+        verifyNoInteractions(bookRepository);
+    }
+
+    @Test
+    void shouldRejectNegativeMinPages() {
+        assertThrows(
+                InvalidPageCountException.class,
+                () -> bookService.findByMinPages(-1L, PageRequest.of(0, 10))
         );
 
         verifyNoInteractions(bookRepository);

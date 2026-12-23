@@ -1,5 +1,6 @@
 package com.example.biblioteca.resources.exceptions;
 
+import com.example.biblioteca.service.exceptions.InvalidPageCountException;
 import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,6 +26,23 @@ public class ResourceExceptionHandler {
                 Instant.now(),
                 HttpStatus.BAD_REQUEST.value(),
                 "Invalid price range",
+                e.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST.value())
+                .body(error);
+    }
+
+    @ExceptionHandler(InvalidPageCountException.class)
+    public ResponseEntity<StandardError> invalidPageCount(
+            InvalidPageCountException e,
+            HttpServletRequest request) {
+
+        StandardError error = new StandardError(
+                Instant.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Invalid page count",
                 e.getMessage(),
                 request.getRequestURI()
         );

@@ -7,6 +7,7 @@ import com.example.biblioteca.model.Author;
 import com.example.biblioteca.model.Book;
 import com.example.biblioteca.repository.AuthorRepository;
 import com.example.biblioteca.repository.BookRepository;
+import com.example.biblioteca.service.exceptions.InvalidPageCountException;
 import com.example.biblioteca.service.exceptions.InvalidPriceRangeException;
 import com.example.biblioteca.service.exceptions.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
@@ -37,6 +38,20 @@ public class BookService {
 
     public Page<BookDTO> findBooks(Pageable pageable) {
         Page<Book> books = bookRepository.findAll(pageable);
+
+        Page<BookDTO> dtos = books.map(BookDTO::new);
+
+        return dtos;
+    }
+
+    public Page<BookDTO> findByMinPages(Long minPages, Pageable pageable) {
+
+        if (minPages < 0) {
+            throw new InvalidPageCountException(
+                    "Minimum number of pages must be non-negative.");
+        }
+
+        Page<Book> books = bookRepository.findBooksByPages(minPages, pageable);
 
         Page<BookDTO> dtos = books.map(BookDTO::new);
 
