@@ -95,6 +95,10 @@ class BookRepositoryTest {
     }
 
     private void persistBook(String title, double price) {
+        persistBook(title, price, 100L);
+    }
+
+    private void persistBook(String title, double price, Long pages) {
         Author author = new Author();
         author.setName("LIB-123 Test Author");
         author.setNationality("Test");
@@ -104,7 +108,7 @@ class BookRepositoryTest {
         Book book = new Book();
         book.setTitle(title);
         book.setPrice(price);
-        book.setPages(100L);
+        book.setPages(pages);
         book.setAuthor(author);
         entityManager.persist(book);
     }

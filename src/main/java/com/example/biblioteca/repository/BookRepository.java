@@ -34,10 +34,11 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     );
 
     @Query("""
-            SELECT b
-            FROM Book b
-            WHERE b.pages > :pages""")
-    List<Book> findBooksByPages(@Param("pages") Integer pages);
+        SELECT b
+        FROM Book b
+        WHERE b.pages >= :pages""")
+    Page<Book> findBooksByPages(
+            @Param("pages") Long pages, Pageable pageable);
 
     @Query("""
             SELECT b
